@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLF LABS | Hotel Survival</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@300;400;600;700;800;900&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- WOLF LABS SUPREME ENGINE V5.0 (COMPACT EDITION - A2 HOTEL) --- */
+        :root {
+            --bg-dark: #0a050f;
+            --surface: rgba(18, 10, 28, 0.85);
+            --surface-hover: rgba(255, 255, 255, 0.1);
+            --border: rgba(255, 255, 255, 0.15);
+            --accent: #B537F2; /* NEON PURPLE */
+            --accent-glow: rgba(181, 55, 242, 0.4);
+            --correct: #1DB954;
+            --incorrect: #E22134; 
+            --text-main: #FFFFFF;
+            --text-dim: #a7a2b8;
+            --font-display: 'Montserrat', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-code: 'Fira Code', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-body); }
+
+        /* COMPACT LAYOUT CORE */
+        body {
+            background-color: var(--bg-dark);
+            background-image: linear-gradient(to top, rgba(10, 5, 15, 1) 10%, rgba(10, 5, 15, 0.8) 100%), url('https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            color: var(--text-main); line-height: 1.5; 
+            height: 100vh; overflow: hidden; /* No scrolling on the body */
+            display: flex; flex-direction: column;
+        }
+
+        .ambient-orbs { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; overflow: hidden; pointer-events: none; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.2; animation: floatOrb 20s infinite alternate ease-in-out; }
+        .orb-1 { width: 400px; height: 400px; background: var(--accent); top: -5%; left: -5%; }
+        .orb-2 { width: 500px; height: 500px; background: #6b21a8; bottom: -5%; right: -5%; animation-delay: -5s; }
+        @keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, 40px) scale(1.1); } }
+
+        /* HEADER & NAV */
+        .header { position: fixed; top: 0; left: 0; right: 0; height: 70px; padding: 0 30px; display: flex; align-items: center; justify-content: space-between; z-index: 100; background: rgba(10, 5, 15, 0.9); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
+        .logo { font-family: var(--font-display); font-weight: 900; font-size: 1.2rem; letter-spacing: 1px; color: #fff; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+        .logo span { color: var(--accent); font-family: var(--font-body); font-weight: 800; font-size: 0.9rem; padding: 2px 6px; border-radius: 4px; background: rgba(181, 55, 242, 0.1); border: 1px solid var(--accent); }
+        .progress-container { position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.05); }
+        .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.4s ease; box-shadow: 0 0 15px var(--accent-glow); }
+        
+        .controls { display: flex; gap: 10px; }
+        .icon-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: #fff; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+        .icon-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 5px 15px var(--accent-glow); }
+
+        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 80px; padding: 0 40px; background: rgba(10, 5, 15, 0.9); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; z-index: 90; backdrop-filter: blur(20px); }
+
+        /* MAIN PANELS */
+        main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding-top: 80px; padding-bottom: 90px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 10; }
+        
+        .step { position: absolute; width: 100%; opacity: 0; pointer-events: none; transform: scale(0.98) translateY(20px); transition: all 0.5s cubic-bezier(0.25, 1, 0.25, 1); visibility: hidden; display: flex; justify-content: center; }
+        .step.active { opacity: 1; pointer-events: auto; transform: scale(1) translateY(0); visibility: visible; }
+
+        .glass-panel { 
+            background: var(--surface); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); 
+            border: 1px solid var(--border); border-top: 1px solid rgba(255,255,255,0.2); border-left: 1px solid rgba(255,255,255,0.1); 
+            border-radius: 24px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8); 
+            padding: 35px 45px; position: relative; width: 100%; text-align: left;
+            max-height: 75vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--accent) transparent;
+        }
+        .glass-panel::-webkit-scrollbar { width: 6px; }
+        .glass-panel::-webkit-scrollbar-thumb { background-color: var(--accent); border-radius: 10px; }
+        
+        .dual-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+
+        /* TYPOGRAPHY COMPACT */
+        h1 { font-family: var(--font-display); font-size: 3.5rem; line-height: 1.1; margin-bottom: 15px; color: #fff; text-transform: uppercase; }
+        h2 { font-family: var(--font-display); font-size: 1.8rem; color: var(--accent); display: flex; align-items: center; gap: 12px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; }
+        p { font-size: 1.1rem; color: var(--text-dim); margin-bottom: 15px; line-height: 1.6; }
+        strong { color: #fff; font-weight: 700; }
+
+        .btn { padding: 15px 35px; border: 1px solid rgba(255,255,255,0.2); border-radius: 500px; font-weight: 800; font-size: 0.9rem; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); color: #fff; }
+        .btn-accent { background: var(--accent); color: #fff; border: none; box-shadow: 0 10px 25px var(--accent-glow); }
+        .btn:hover { transform: translateY(-3px); background: #fff; color: #000; border-color: #fff; }
+        .btn-accent:hover { background: #d058ff; color: #fff; box-shadow: 0 15px 35px var(--accent-glow); }
+
+        /* SPEAKING HUB (Compact) */
+        .speaking-hub { margin-top: 20px; padding: 25px 30px; background: rgba(0,0,0,0.3); border-radius: 16px; border: 1px solid var(--accent-glow); position: relative; }
+        .speaking-hub::before { content: '🎙️ SPEAKING HUB'; position: absolute; top: -12px; left: 25px; background: var(--accent); color: #fff; font-family: var(--font-code); font-size: 0.7rem; font-weight: 900; padding: 4px 12px; border-radius: 6px; letter-spacing: 1px; box-shadow: 0 3px 10px var(--accent-glow); }
+        .speaking-hub p { color: #fff; font-weight: 600; font-size: 1.2rem; margin-bottom: 0; }
+
+        /* INTERACTIVE ELEMENTS */
+        .vocab-word { color: var(--accent); font-family: var(--font-code); font-weight: 700; cursor: pointer; border-bottom: 2px dashed var(--accent); padding-bottom: 1px; transition: 0.3s; background: rgba(181, 55, 242, 0.1); padding: 2px 6px; border-radius: 4px; }
+        .vocab-word:hover { color: #fff; background: var(--accent); border-style: solid; }
+
+        .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .choice-card { padding: 20px 15px; text-align: center; cursor: pointer; background: rgba(255,255,255,0.03); border-radius: 16px; transition: all 0.3s; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .choice-card i { font-size: 2rem; color: var(--accent); }
+        .choice-card p { margin: 0; font-weight: 600; font-size: 1rem; color: #fff; }
+        .choice-card:hover { background: rgba(255,255,255,0.08); border-color: var(--accent); transform: translateY(-5px); }
+
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.3); padding: 15px 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 10px; }
+        .toggle-row p { margin: 0; font-size: 1.1rem; color: #fff; font-weight: 500; flex: 1; }
+        .toggle-options { display: flex; gap: 8px; }
+        .toggle-btn { padding: 8px 20px; border-radius: 50px; font-weight: 700; font-size: 0.9rem; border: 1px solid var(--border); background: transparent; color: #fff; cursor: pointer; transition: 0.3s; }
+        .toggle-btn:hover { background: rgba(255,255,255,0.1); }
+
+        /* SYNTAX BUILDER COMPACT */
+        .drop-zone { min-height: 100px; border: 2px dashed rgba(255,255,255,0.3); border-radius: 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; padding: 15px; gap: 10px; flex-wrap: wrap; background: rgba(0, 0, 0, 0.3); transition: 0.3s;}
+        .drop-zone.success { border-color: var(--correct); border-style: solid; background: rgba(29, 185, 84, 0.1); box-shadow: inset 0 0 20px rgba(29, 185, 84, 0.2); }
+        .word-bank { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 15px;}
+        .word-chip { padding: 12px 24px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; user-select: none; transition: all 0.3s; font-weight: 700; color: #fff; font-size: 1.1rem; font-family: var(--font-code); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .word-chip:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: translateY(-3px); }
+        .word-chip.used { opacity: 0; pointer-events: none; transform: scale(0.8); }
+
+        .error-sentence { font-size: 1.6rem; word-spacing: 6px; line-height: 1.8; font-weight: 600; text-align: center; padding: 25px; background: rgba(0,0,0,0.3); border-radius: 16px; border: 1px solid var(--border); }
+        .error-word { display: inline-block; padding: 6px 12px; cursor: pointer; border-radius: 10px; transition: 0.3s; border: 1px solid transparent; }
+        .error-word:hover { background: rgba(255,255,255,0.1); border-color: var(--accent); transform: scale(1.05); }
+
+        /* PHONE UI COMPACT */
+        .phone-ui { width: 100%; max-width: 320px; height: 450px; background: #0f172a; border: 10px solid #1e293b; border-radius: 30px; position: relative; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 15px 30px rgba(0,0,0,0.6); }
+        .phone-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100px; height: 20px; background: #1e293b; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; z-index: 20; }
+        .phone-top-bar { height: 60px; background: rgba(30, 41, 59, 0.95); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; font-weight: 700; font-size: 1rem; z-index: 10; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .phone-chat-area { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
+        .phone-msg { padding: 10px 15px; border-radius: 16px; max-width: 85%; font-size: 1rem; line-height: 1.3; animation: popIn 0.3s ease-out forwards; }
+        .phone-msg.received { background: #334155; color: #fff; align-self: flex-start; border-bottom-left-radius: 4px; }
+        .phone-msg.sent { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 600; }
+        .phone-options-area { padding: 15px; background: rgba(30, 41, 59, 0.95); border-top: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 8px; }
+        .phone-opt-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--accent); color: var(--accent); padding: 10px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: 0.3s; text-align: center; }
+        .phone-opt-btn:hover { background: var(--accent); color: #fff; }
+
+        .typing-indicator { display: flex; gap: 4px; padding: 12px 15px; background: #334155; border-radius: 16px; align-self: flex-start; border-bottom-left-radius: 4px; animation: popIn 0.3s ease-out forwards; }
+        .dot { width: 6px; height: 6px; background: #94a3b8; border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
+        .dot:nth-child(1) { animation-delay: -0.32s; } .dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+        @keyframes popIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* THE ARENA CARDS */
+        .arena-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; perspective: 1000px; margin-top: 20px; }
+        .arena-card { background: transparent; height: 200px; cursor: pointer; }
+        .arena-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; }
+        .arena-card.flipped .arena-card-inner { transform: rotateY(180deg); }
+        .arena-card-front, .arena-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; border-radius: 20px; border: 1px solid var(--border); }
+        .arena-card-front { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); }
+        .arena-card-front i { font-size: 2.5rem; color: var(--accent); margin-bottom: 10px; }
+        .arena-card-front h3 { font-family: var(--font-display); font-size: 1.2rem; color: #fff; }
+        .arena-card-back { background: var(--accent); color: #fff; transform: rotateY(180deg); box-shadow: 0 10px 25px var(--accent-glow); }
+        .arena-card-back p { color: #fff; font-size: 1.1rem; font-weight: 800; margin: 0; line-height: 1.4; }
+
+        /* VIDEO WRAPPER COMPACT */
+        .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 15px 30px rgba(0,0,0,0.5); margin-bottom: 20px; max-width: 600px; margin-inline: auto; }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+        /* SIDE PANELS */
+        .side-panel { position: fixed; top: 0; width: 400px; height: 100vh; background: rgba(10, 5, 15, 0.95); backdrop-filter: blur(30px); z-index: 200; padding: 80px 30px 40px; transition: 0.4s cubic-bezier(0.25, 1, 0.25, 1); display: flex; flex-direction: column; gap: 20px; box-shadow: 0 0 50px rgba(0,0,0,0.8); }
+        #vocabPanel { right: -420px; border-left: 1px solid var(--border); }
+        #vocabPanel.open { right: 0; }
+        #whiteboardPanel { left: -420px; border-right: 1px solid var(--border); }
+        #whiteboardPanel.open { left: 0; }
+        .whiteboard-area { flex: 1; background: rgba(0,0,0,0.3); border: 2px dashed var(--border); border-radius: 16px; color: var(--accent); font-family: var(--font-code); font-size: 1.1rem; padding: 20px; resize: none; outline: none; }
+        .whiteboard-area:focus { border-color: var(--accent); }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25%, 75% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+    <header class="header">
+        <div class="logo"><i class="fa-solid fa-bell-concierge" style="color:var(--accent); font-size: 1.6rem;"></i> WOLF LABS <span>TRAVEL A2</span></div>
+        <div class="controls">
+            <button class="icon-btn" onclick="document.getElementById('whiteboardPanel').classList.toggle('open')" title="Teacher Whiteboard"><i class="fa-solid fa-pen-nib"></i></button>
+            <button class="icon-btn" onclick="toggleFullscreen()" title="Fullscreen Mode"><i class="fa-solid fa-expand"></i></button>
+        </div>
+        <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+    </header>
+
+    <div class="side-panel" id="whiteboardPanel">
+        <button onclick="document.getElementById('whiteboardPanel').classList.remove('open')" style="position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.1); border: none; color: #fff; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; transition: 0.3s;"><i class="fa-solid fa-xmark"></i></button>
+        <h2><i class="fa-solid fa-chalkboard"></i> Whiteboard</h2>
+        <textarea class="whiteboard-area" placeholder="// Type your live class notes here..."></textarea>
+    </div>
+
+    <main id="main-container"></main>
+
+    <nav class="nav-bar">
+        <button class="btn" style="background: transparent;" id="prevBtn" onclick="prevStep()" disabled><i class="fa-solid fa-arrow-left"></i> PREV</button>
+        <div style="font-family: var(--font-code); font-weight: 700; font-size: 1rem; color: var(--accent); letter-spacing: 2px;" id="step-counter">SCENE 01 / 25</div>
+        <button class="btn btn-accent" id="nextBtn" onclick="nextStep()">NEXT <i class="fa-solid fa-arrow-right"></i></button>
+    </nav>
+
+    <aside class="vocab-panel" id="vocabPanel">
+        <button onclick="closeVocab()" style="position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.1); border: none; color: #fff; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; transition: 0.3s;"><i class="fa-solid fa-xmark"></i></button>
+        <div id="asideContent" style="margin-top: 40px; overflow-y: auto;"></div>
+    </aside>
+
+    <script>
+        // === A2 HOTEL SURVIVAL DATA ===
+        const vocabData = {
+            'reservation': { def: 'An arrangement to keep a room for you at a hotel.', ex: 'I have a reservation under the name Sara Banks.', speak: 'Do you usually book hotels online or by phone?' },
+            'double room': { def: 'A room with a bed large enough for two people.', ex: 'I booked a double room for three nights.', speak: 'Do you prefer a double room or a twin room (2 beds)?' },
+            'issue': { def: 'A problem or difficulty.', ex: 'There is an issue with the heating.', speak: 'What was the biggest issue you ever had in a hotel?' },
+            'key card': { def: 'A plastic card used to open a door electronically.', ex: 'My key card doesn\'t work in the door.', speak: 'Have you ever lost your hotel key card?' },
+            'heating': { def: 'The system that keeps a building warm.', ex: 'It is very hot and I cannot turn the heating down.', speak: 'Do you prefer air conditioning or heating?' },
+            'wake-up call': { def: 'A telephone call from the hotel to wake you up at a certain time.', ex: 'I would like a wake-up call at 7:00 AM.', speak: 'Do you use your phone alarm or hotel wake-up calls?' },
+            'shuttle': { def: 'A bus that travels regularly between two places (e.g., hotel and airport).', ex: 'Do you offer an airport shuttle service?', speak: 'Do you prefer taking a taxi or an airport shuttle?' },
+            'check out': { def: 'To pay your bill and officially leave the hotel.', ex: 'I would like to check out, please.', speak: 'Do you usually check out early or at the last minute?' },
+            'bill': { def: 'A printed list showing how much you must pay.', ex: 'Here is a copy of your bill.', speak: 'Do you always check your bill for extra charges?' }
+        };
+
+        const stepsData = [
+            // SCENE 1: Cover (FIXED START MISSION BUTTON)
+            `<div class="glass-panel dual-panel">
+                <div>
+                    <span style="font-family: var(--font-code); color: var(--accent); font-weight: 700; letter-spacing: 2px;">WOLF LABS SPECIALIZED</span>
+                    <h1 style="font-size: 4rem; margin-top: 10px;">HOTEL<br>SURVIVAL</h1>
+                    <p>Master check-ins, hotel services, and learn how to politely complain about problems.</p>
+                    
+                    <div style="display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap;">
+                        <span style="background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 6px 14px; border-radius: 500px; font-family: var(--font-code); font-size: 0.85rem; font-weight: 600; color: #fff;">
+                            <i class="fa-solid fa-layer-group" style="color: var(--accent); margin-right: 5px;"></i>LEVEL: A2
+                        </span>
+                        <span style="background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 6px 14px; border-radius: 500px; font-family: var(--font-code); font-size: 0.85rem; font-weight: 600; color: #fff;">
+                            <i class="fa-solid fa-microchip" style="color: var(--accent); margin-right: 5px;"></i>POLITE REQUESTS & SERVICES
+                        </span>
+                    </div>
+
+                    <button class="btn btn-accent" onclick="nextStep()"><i class="fa-solid fa-bed"></i> START MISSION</button>
+                </div>
+                <div style="text-align: right;">
+                    <i class="fa-solid fa-hotel" style="font-size: 12rem; color: rgba(181, 55, 242, 0.2); filter: drop-shadow(0 0 50px rgba(181,55,242,0.4));"></i>
+                </div>
+            </div>
+            <div class="speaking-hub" id="p_1" style="display:block;">
+                <p>When traveling, do you prefer luxury hotels, hostels, or Airbnbs? Why?</p>
+            </div>`,
+
+            // SCENE 2: Vibe Check
+            `<div class="glass-panel" style="text-align:center;">
+                <h2><i class="fa-solid fa-fire"></i> VIBE CHECK</h2>
+                <p>What is the most important thing for you in a hotel room?</p>
+                <div class="choice-grid" data-attempts="0">
+                    <div class="choice-card" onclick="genericCorrect(this, true, 'p_2')">
+                        <i class="fa-solid fa-wifi"></i>
+                        <p>Fast Wi-Fi</p>
+                    </div>
+                    <div class="choice-card" onclick="genericCorrect(this, true, 'p_2')">
+                        <i class="fa-solid fa-bed"></i>
+                        <p>A huge, soft bed</p>
+                    </div>
+                    <div class="choice-card" onclick="genericCorrect(this, true, 'p_2')">
+                        <i class="fa-solid fa-shower"></i>
+                        <p>A great shower</p>
+                    </div>
+                </div>
+                <div class="speaking-hub" id="p_2" style="display:none;">
+                    <p>Have you ever had a bad experience in a hotel? Tell me about it.</p>
+                </div>
+            </div>`,
+
+            // SCENE 3: Vocab 1
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-unlock-keyhole"></i> VOCAB DECRYPTION 1/4</h2>
+                <p>When you arrive, you tell the receptionist: "I have a <span class="vocab-word" onclick="openVocab('reservation', 'p_3')">reservation</span>."</p>
+                <p>Usually, a couple stays in a <span class="vocab-word" onclick="openVocab('double room', 'p_3')">double room</span>.</p>
+                <p style="font-size:0.85rem; color: var(--text-dim);"><i class="fa-solid fa-circle-info"></i> Click the highlighted words to open the dictionary.</p>
+                <div class="speaking-hub" id="p_3" style="display:none;">
+                    <p>What is the difference between a double room and a twin room?</p>
+                </div>
+            </div>`,
+
+            // SCENE 4: Video Chunk 1
+            `<div class="glass-panel" style="text-align:center;">
+                <h2><i class="fa-brands fa-youtube"></i> VIDEO: CHECK-IN</h2>
+                <p>Watch this short clip. Pay attention to how Sara introduces herself.</p>
+                <div class="video-wrapper">
+                    <!-- VIDEO: Check-in (4:48 to 5:15) -->
+                    <iframe src="https://www.youtube.com/embed/FJrRiVjeOMc?start=288&end=315" allowfullscreen></iframe>
+                </div>
+                <button class="btn btn-accent" onclick="unlockPrompt('p_4')">VIDEO COMPLETED</button>
+                <div class="speaking-hub" id="p_4" style="display:none; text-align:left;">
+                    <p>How many keys did the receptionist give to Sara?</p>
+                </div>
+            </div>`,
+
+            // SCENE 5: Fact Check 1
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-magnifying-glass-chart"></i> FACT CHECK 1</h2>
+                <p>Based on the video, is this statement true or false?</p>
+                <div class="toggle-row" data-attempts="0">
+                    <p>"Sara is staying in a single room for two nights."</p>
+                    <div class="toggle-options">
+                        <button class="toggle-btn" onclick="genericCorrect(this, false)">TRUE</button>
+                        <button class="toggle-btn" onclick="genericCorrect(this, true, 'p_5')">FALSE</button>
+                    </div>
+                </div>
+                <div class="speaking-hub" id="p_5" style="display:none;">
+                    <p>Correct! She is in a DOUBLE room for THREE nights. Do you usually travel alone or with someone?</p>
+                </div>
+            </div>`,
+
+            // SCENE 6: Grammar Discovery
+            `<div class="glass-panel dual-panel">
+                <div>
+                    <h2><i class="fa-solid fa-microchip"></i> GRAMMAR DISCOVERY</h2>
+                    <p>How do we ask for things politely in English?</p>
+                    <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin-bottom: 15px; border-left: 4px solid var(--accent);">
+                        <p style="margin:0; color:#fff;">❌ "I want a reservation." (Rude/Direct)</p>
+                        <p style="margin:5px 0 0 0; color:#fff;">✅ "<strong>I would like</strong> a reservation." (Polite)</p>
+                    </div>
+                    
+                    <p style="color: var(--accent); font-weight: bold; font-size: 0.95rem; margin-bottom: 10px;">Select the most polite option:</p>
+
+                    <div class="toggle-row" data-attempts="0" style="padding: 10px 15px;">
+                        <p style="font-size: 1rem;">"_________ a wake-up call, please."</p>
+                        <div class="toggle-options">
+                            <button class="toggle-btn" onclick="genericCorrect(this, false)">I need</button>
+                            <button class="toggle-btn" onclick="genericCorrect(this, true, 'rule_unlocked')">I'd like</button>
+                        </div>
+                    </div>
+
+                    <div id="rule_unlocked" style="display:none; margin-top: 15px; background: rgba(29, 185, 84, 0.1); border-left: 4px solid var(--correct); padding: 15px; border-radius: 12px;">
+                        <p style="margin:0; color: #fff;"><strong>I'd like</strong> is the short form of <strong>I would like</strong>. It's the best way to request services!</p>
+                        <button class="btn btn-accent" style="margin-top: 15px; padding: 8px 20px; font-size: 0.8rem;" onclick="unlockPrompt('p_6')">CONTINUE</button>
+                    </div>
+                </div>
+                <div>
+                    <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=800&auto=format" style="width:100%; border-radius:20px; opacity:0.8; border: 1px solid var(--border);">
+                </div>
+            </div>
+            <div class="speaking-hub" id="p_6" style="display:none;">
+                <p>Imagine you are at a restaurant. Ask the waiter for a coffee using "I'd like".</p>
+            </div>`,
+
+            // SCENE 7: Syntax Builder 1 
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-layer-group"></i> SYNTAX BUILDER 1/3</h2>
+                <p>Drag the words to construct a polite request at the reception.</p>
+                <div class="drop-zone" id="dz_1" data-attempts="0"></div>
+                <div class="word-bank">
+                    <button class="word-chip" onclick="moveWord(this, 'dz_1', 'I,have,a,reservation', 'p_7')">reservation</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_1', 'I,have,a,reservation', 'p_7')">have</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_1', 'I,have,a,reservation', 'p_7')">a</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_1', 'I,have,a,reservation', 'p_7')">I</button>
+                </div>
+                <div class="speaking-hub" id="p_7" style="display:none;">
+                    <p>What is the first thing the receptionist usually asks after you say you have a reservation?</p>
+                </div>
+            </div>`,
+
+            // SCENE 8: Live Chat 1
+            `<div class="glass-panel" style="text-align:center;">
+                <h2><i class="fa-solid fa-mobile-screen"></i> HOTEL APP CHAT (CHECK-IN)</h2>
+                <p>You are using the hotel's self-check-in app. Reply politely.</p>
+                
+                <div class="phone-ui">
+                    <div class="phone-notch"></div>
+                    <div class="phone-top-bar"><i class="fa-solid fa-bell-concierge" style="margin-right:8px; color:var(--accent);"></i> Concierge Bot</div>
+                    <div class="phone-chat-area" id="chat-area-1">
+                        <div class="phone-msg received">Welcome to Palm Hotel! How can I assist you today?</div>
+                    </div>
+                    <div class="phone-options-area" id="chat-opts-1">
+                        <button class="phone-opt-btn" onclick="advanceChat(this, false)">I want to check in.</button>
+                        <button class="phone-opt-btn" onclick="advanceChat(this, true, 1)">I'd like to check in, please.</button>
+                    </div>
+                </div>
+
+                <div class="speaking-hub" id="p_8" style="display:none; margin-top:20px;">
+                    <p>Do you like using machines/apps to check in, or do you prefer talking to a real person?</p>
+                </div>
+            </div>`,
+
+            // SCENE 9: Vocab 2
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-unlock-keyhole"></i> VOCAB DECRYPTION 2/4</h2>
+                <p>Sometimes, there is a problem. You can say: "There is an <span class="vocab-word" onclick="openVocab('issue', 'p_9')">issue</span>."</p>
+                <p>Maybe your <span class="vocab-word" onclick="openVocab('key card', 'p_9')">key card</span> doesn't work.</p>
+                <p>Or maybe the <span class="vocab-word" onclick="openVocab('heating', 'p_9')">heating</span> is too hot!</p>
+                <div class="speaking-hub" id="p_9" style="display:none;">
+                    <p>Have you ever lost your key card or had a problem opening your room door?</p>
+                </div>
+            </div>`,
+
+            // SCENE 10: Video Chunk 2
+            `<div class="glass-panel" style="text-align:center;">
+                <h2><i class="fa-brands fa-youtube"></i> VIDEO: PROBLEMS</h2>
+                <p>Watch this clip. The guest goes to reception with two problems.</p>
+                <div class="video-wrapper">
+                    <!-- VIDEO: Problems (9:40 to 10:25) -->
+                    <iframe src="https://www.youtube.com/embed/FJrRiVjeOMc?start=580&end=625" allowfullscreen></iframe>
+                </div>
+                <button class="btn btn-accent" onclick="unlockPrompt('p_10')">VIDEO COMPLETED</button>
+                <div class="speaking-hub" id="p_10" style="display:none; text-align:left;">
+                    <p>What were the two problems the guest had in the room?</p>
+                </div>
+            </div>`,
+
+            // SCENE 11: Fact Check 2
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-magnifying-glass-chart"></i> FACT CHECK 2</h2>
+                <p>Based on the video, is this statement true or false?</p>
+                <div class="toggle-row" data-attempts="0">
+                    <p>"The receptionist says the guest is doing something wrong with the key card."</p>
+                    <div class="toggle-options">
+                        <button class="toggle-btn" onclick="genericCorrect(this, false)">TRUE</button>
+                        <button class="toggle-btn" onclick="genericCorrect(this, true, 'p_11')">FALSE</button>
+                    </div>
+                </div>
+                <div class="speaking-hub" id="p_11" style="display:none;">
+                    <p>False! The receptionist says: "Sometimes older key cards don't work so well."</p>
+                </div>
+            </div>`,
+
+            // SCENE 12: Interactive Sandbox (Grammar)
+            `<div class="glass-panel dual-panel">
+                <div>
+                    <h2><i class="fa-solid fa-microchip"></i> GRAMMAR SANDBOX</h2>
+                    <p>How to report a problem politely? Click to change the issue!</p>
+                    
+                    <div style="background: rgba(0,0,0,0.3); padding: 25px; border-radius: 16px; margin-bottom: 20px; border: 1px solid var(--border); text-align: center;">
+                        <p style="color: var(--accent); margin-bottom: 15px; font-family: var(--font-code); font-size: 0.8rem; font-weight: 700;">// PROBLEM GENERATOR</p>
+                        
+                        <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; border-left: 4px solid var(--incorrect);">
+                            <p style="margin:0; font-size: 1.3rem; color: #fff;">"There is an issue with the <strong id="problem-text" style="color:var(--incorrect);">heating</strong>."</p>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;">
+                            <button class="icon-btn" onclick="updateProblem('heating', 'fa-fire')" style="width:auto; padding:0 15px;"><i class="fa-solid fa-fire"></i></button>
+                            <button class="icon-btn" onclick="updateProblem('Wi-Fi', 'fa-wifi')" style="width:auto; padding:0 15px;"><i class="fa-solid fa-wifi"></i></button>
+                            <button class="icon-btn" onclick="updateProblem('shower', 'fa-shower')" style="width:auto; padding:0 15px;"><i class="fa-solid fa-shower"></i></button>
+                        </div>
+                    </div>
+                    <button class="btn btn-accent" style="width:100%; justify-content:center;" onclick="unlockPrompt('p_12')">I UNDERSTAND</button>
+                </div>
+                <div style="text-align:center;">
+                    <i id="problem-icon" class="fa-solid fa-fire" style="font-size: 10rem; color: rgba(226, 33, 52, 0.5); filter: drop-shadow(0 0 30px rgba(226, 33, 52, 0.3)); transition: 0.3s;"></i>
+                </div>
+            </div>
+            <div class="speaking-hub" id="p_12" style="display:none;">
+                <p>Which is worse: a hotel with no Wi-Fi, or a hotel with no hot water in the shower?</p>
+            </div>`,
+
+            // SCENE 13: Script Analysis
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-code"></i> SCRIPT ANALYSIS</h2>
+                <p>Find the bug in the guest's complaint! Click the wrong word.</p>
+                <div class="error-sentence" data-attempts="0">
+                    <span class="error-word" onclick="genericCorrect(this, false)">"First</span>
+                    <span class="error-word" onclick="genericCorrect(this, false)">of</span>
+                    <span class="error-word" onclick="genericCorrect(this, false)">all,</span>
+                    <span class="error-word" onclick="genericCorrect(this, false)">there's</span>
+                    <span class="error-word" onclick="genericCorrect(this, false)">an</span>
+                    <span class="error-word" onclick="genericCorrect(this, true, 'p_13')">problem</span> <!-- Should be issue -->
+                    <span class="error-word" onclick="genericCorrect(this, false)">with</span>
+                    <span class="error-word" onclick="genericCorrect(this, false)">the</span>
+                    <span class="error-word" onclick="genericCorrect(this, false)">heating."</span>
+                </div>
+                <div class="speaking-hub" id="p_13" style="display:none;">
+                    <p>We say "a problem" but "AN issue". Because "issue" starts with a vowel sound!</p>
+                </div>
+            </div>`,
+
+            // SCENE 14: Syntax Builder 2
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-layer-group"></i> SYNTAX BUILDER 2/3</h2>
+                <p>Drag the words to construct another way to complain.</p>
+                <div class="drop-zone" id="dz_2" data-attempts="0"></div>
+                <div class="word-bank">
+                    <button class="word-chip" onclick="moveWord(this, 'dz_2', 'Something,is,wrong,with,the,sink', 'p_14')">wrong</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_2', 'Something,is,wrong,with,the,sink', 'p_14')">with</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_2', 'Something,is,wrong,with,the,sink', 'p_14')">sink</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_2', 'Something,is,wrong,with,the,sink', 'p_14')">Something</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_2', 'Something,is,wrong,with,the,sink', 'p_14')">the</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_2', 'Something,is,wrong,with,the,sink', 'p_14')">is</button>
+                </div>
+                <div class="speaking-hub" id="p_14" style="display:none;">
+                    <p>Have you ever had a problem with the sink or shower in a hotel?</p>
+                </div>
+            </div>`,
+
+            // SCENE 15: Live Chat 2 (Multi-turn)
+            `<div class="glass-panel" style="text-align:center;">
+                <h2><i class="fa-solid fa-mobile-screen"></i> HOTEL APP CHAT (PROBLEM)</h2>
+                <p>Report the problem to the front desk using the app.</p>
+                
+                <div class="phone-ui">
+                    <div class="phone-notch"></div>
+                    <div class="phone-top-bar"><i class="fa-solid fa-bell-concierge" style="margin-right:8px; color:var(--accent);"></i> Reception</div>
+                    <div class="phone-chat-area" id="chat-area-2">
+                        <div class="phone-msg received">Hello. Do you need any help?</div>
+                    </div>
+                    <div class="phone-options-area" id="chat-opts-2">
+                        <button class="phone-opt-btn" onclick="advanceChat(this, false, 2)">Yes, the room is bad.</button>
+                        <button class="phone-opt-btn" onclick="advanceChat(this, true, 2)">Yes, I have an issue with my room.</button>
+                    </div>
+                </div>
+
+                <div class="speaking-hub" id="p_15" style="display:none; margin-top:20px;">
+                    <p>Are you normally shy to complain, or do you complain immediately?</p>
+                </div>
+            </div>`,
+
+            // SCENE 16: Vocab 3 (New Amenities)
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-unlock-keyhole"></i> VOCAB DECRYPTION 3/4</h2>
+                <p>If you need to wake up early, you can ask for a <span class="vocab-word" onclick="openVocab('wake-up call', 'p_16')">wake-up call</span>.</p>
+                <p>To go to the airport, check if the hotel has a <span class="vocab-word" onclick="openVocab('shuttle', 'p_16')">shuttle</span> service.</p>
+                <div class="speaking-hub" id="p_16" style="display:none;">
+                    <p>Do you trust hotel wake-up calls, or do you prefer to use your own phone alarm?</p>
+                </div>
+            </div>`,
+
+            // SCENE 17: Video Chunk 3
+            `<div class="glass-panel" style="text-align:center;">
+                <h2><i class="fa-brands fa-youtube"></i> VIDEO: SERVICES</h2>
+                <p>Watch this clip. The guest needs two favors from the hotel.</p>
+                <div class="video-wrapper">
+                    <!-- VIDEO: Services (06:13 to 07:07) -->
+                    <iframe src="https://www.youtube.com/embed/FJrRiVjeOMc?start=373&end=427" allowfullscreen></iframe>
+                </div>
+                <button class="btn btn-accent" onclick="unlockPrompt('p_17')">VIDEO COMPLETED</button>
+                <div class="speaking-hub" id="p_17" style="display:none; text-align:left;">
+                    <p>What time does the shuttle leave for the airport?</p>
+                </div>
+            </div>`,
+
+            // SCENE 18: Fact Check 3
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-magnifying-glass-chart"></i> FACT CHECK 3</h2>
+                <p>Based on the video, is this statement true or false?</p>
+                <div class="toggle-row" data-attempts="0">
+                    <p>"The guest asks for a wake-up call at 7:30, but changes it to 7:00."</p>
+                    <div class="toggle-options">
+                        <button class="toggle-btn" onclick="genericCorrect(this, true, 'p_18')">TRUE</button>
+                        <button class="toggle-btn" onclick="genericCorrect(this, false)">FALSE</button>
+                    </div>
+                </div>
+                <div class="speaking-hub" id="p_18" style="display:none;">
+                    <p>True! She said "better make it 7:00". What time do you usually wake up when traveling?</p>
+                </div>
+            </div>`,
+
+            // SCENE 19: Syntax Builder 3
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-layer-group"></i> SYNTAX BUILDER 3/3</h2>
+                <p>Drag the words to construct a question about hotel services.</p>
+                <div class="drop-zone" id="dz_3" data-attempts="0"></div>
+                <div class="word-bank">
+                    <button class="word-chip" onclick="moveWord(this, 'dz_3', 'Do,you,offer,a,shuttle,service', 'p_19')">offer</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_3', 'Do,you,offer,a,shuttle,service', 'p_19')">service</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_3', 'Do,you,offer,a,shuttle,service', 'p_19')">Do</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_3', 'Do,you,offer,a,shuttle,service', 'p_19')">shuttle</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_3', 'Do,you,offer,a,shuttle,service', 'p_19')">you</button>
+                    <button class="word-chip" onclick="moveWord(this, 'dz_3', 'Do,you,offer,a,shuttle,service', 'p_19')">a</button>
+                </div>
+                <div class="speaking-hub" id="p_19" style="display:none;">
+                    <p>What other services can you ask about using "Do you offer...?" (e.g. room service, dry-cleaning).</p>
+                </div>
+            </div>`,
+
+            // SCENE 20: Live Chat 3 (Asking for Wifi)
+            `<div class="glass-panel" style="text-align:center;">
+                <h2><i class="fa-solid fa-mobile-screen"></i> HOTEL APP CHAT (SERVICES)</h2>
+                <p>Ask the concierge for the internet password.</p>
+                
+                <div class="phone-ui">
+                    <div class="phone-notch"></div>
+                    <div class="phone-top-bar"><i class="fa-solid fa-bell-concierge" style="margin-right:8px; color:var(--accent);"></i> Concierge Bot</div>
+                    <div class="phone-chat-area" id="chat-area-3">
+                        <div class="phone-msg received">Is there anything else I can help you with?</div>
+                    </div>
+                    <div class="phone-options-area" id="chat-opts-3">
+                        <button class="phone-opt-btn" onclick="advanceChat(this, false, 3)">I want the internet.</button>
+                        <button class="phone-opt-btn" onclick="advanceChat(this, true, 3)">What's the Wi-Fi password?</button>
+                    </div>
+                </div>
+
+                <div class="speaking-hub" id="p_20" style="display:none; margin-top:20px;">
+                    <p>When you arrive at a hotel, do you ask for the Wi-Fi password immediately?</p>
+                </div>
+            </div>`,
+
+            // SCENE 21: Vocab 4 (Checkout)
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-unlock-keyhole"></i> VOCAB DECRYPTION 4/4</h2>
+                <p>Time to leave! You go to reception to <span class="vocab-word" onclick="openVocab('check out', 'p_21')">check out</span>.</p>
+                <p>They will give you a copy of your <span class="vocab-word" onclick="openVocab('bill', 'p_21')">bill</span> to pay.</p>
+                <div class="speaking-hub" id="p_21" style="display:none;">
+                    <p>Do you always check your bill carefully before paying at the hotel?</p>
+                </div>
+            </div>`,
+
+            // SCENE 22: The Arena 1
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-gavel"></i> THE ARENA: ROUND 1</h2>
+                <p>Roleplay! Click a card. The teacher is the receptionist.</p>
+                <div class="arena-grid">
+                    <div class="arena-card" onclick="this.classList.toggle('flipped'); unlockPrompt('p_22')">
+                        <div class="arena-card-inner">
+                            <div class="arena-card-front"><i class="fa-solid fa-suitcase"></i><h3>CHECK-IN</h3></div>
+                            <div class="arena-card-back"><p>Arrive and politely say you have a reservation for a double room.</p></div>
+                        </div>
+                    </div>
+                    <div class="arena-card" onclick="this.classList.toggle('flipped'); unlockPrompt('p_22')">
+                        <div class="arena-card-inner">
+                            <div class="arena-card-front"><i class="fa-solid fa-snowflake"></i><h3>PROBLEM</h3></div>
+                            <div class="arena-card-back"><p>Complain politely that there is an issue with the air conditioning.</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="speaking-hub" id="p_22" style="display:none;">
+                    <p>Teacher: Help the student use "I'd like" and "There is an issue with".</p>
+                </div>
+            </div>`,
+
+            // SCENE 23: The Arena 2
+            `<div class="glass-panel">
+                <h2><i class="fa-solid fa-gavel"></i> THE ARENA: ROUND 2</h2>
+                <p>Roleplay the final day! The teacher is the receptionist.</p>
+                <div class="arena-grid">
+                    <div class="arena-card" onclick="this.classList.toggle('flipped'); unlockPrompt('p_23')">
+                        <div class="arena-card-inner">
+                            <div class="arena-card-front"><i class="fa-solid fa-bus"></i><h3>SERVICES</h3></div>
+                            <div class="arena-card-back"><p>Ask if they offer a shuttle service and request a wake-up call at 6 AM.</p></div>
+                        </div>
+                    </div>
+                    <div class="arena-card" onclick="this.classList.toggle('flipped'); unlockPrompt('p_23')">
+                        <div class="arena-card-inner">
+                            <div class="arena-card-front"><i class="fa-solid fa-file-invoice-dollar"></i><h3>CHECK-OUT</h3></div>
+                            <div class="arena-card-back"><p>Say you want to check out, but politely ask what an extra charge on the bill is.</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="speaking-hub" id="p_23" style="display:none;">
+                    <p>Teacher: Answer their service requests, and then pretend they ate something from the minibar!</p>
+                </div>
+            </div>`,
+
+            // SCENE 24: The Final Pitch
+            `<div class="glass-panel" style="text-align: center;">
+                <h2><i class="fa-solid fa-stopwatch"></i> THE FINAL PITCH</h2>
+                <p style="font-size: 1.2rem; margin-bottom: 20px;">You have <strong>45 seconds</strong> to resolve this situation.</p>
+                <div style="background: rgba(0,0,0,0.5); padding: 30px; border-radius: 16px; border: 1px solid var(--accent); display: inline-block; text-align: left;">
+                    <p style="color: var(--accent); font-family: var(--font-code); margin-bottom: 10px; font-size: 0.9rem;">> Provide the following facts:</p>
+                    <ul style="color: #fff; font-size: 1rem; margin-left: 20px; line-height: 1.8;">
+                        <li>Tell reception your name and room number.</li>
+                        <li>Say your key card is not working.</li>
+                        <li>Politely ask for a new key card.</li>
+                    </ul>
+                </div>
+                <br><br>
+                <button class="btn btn-accent" onclick="unlockPrompt('p_24')">START CALL</button>
+                <div class="speaking-hub" id="p_24" style="display:none; margin-top: 20px; text-align: left;">
+                    <p>Teacher: Provide final feedback. Did they sound polite?</p>
+                </div>
+            </div>`,
+
+            // SCENE 25: Mission Complete
+            `<div class="glass-panel" style="text-align: center;">
+                <i class="fa-solid fa-key" style="font-size: 5rem; color: var(--correct); margin-bottom: 15px; filter: drop-shadow(0 0 30px var(--correct));"></i>
+                <h1 style="font-size: 3.5rem;">ROOM UNLOCKED</h1>
+                <p>Session Log successfully uploaded to Wolf Labs Database.</p>
+                
+                <div style="display: flex; gap: 15px; justify-content: center; margin-top: 30px;">
+                    <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; border: 1px solid var(--border); width: 200px;">
+                        <i class="fa-solid fa-suitcase" style="font-size: 1.5rem; color: var(--accent); margin-bottom: 5px;"></i>
+                        <h3 style="color: #fff; font-size: 1rem;">VOCAB</h3>
+                        <p style="font-size: 0.8rem; margin:0;">Hotel Terminology</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; border: 1px solid var(--border); width: 200px;">
+                        <i class="fa-solid fa-microchip" style="font-size: 1.5rem; color: var(--accent); margin-bottom: 5px;"></i>
+                        <h3 style="color: #fff; font-size: 1rem;">GRAMMAR</h3>
+                        <p style="font-size: 0.8rem; margin:0;">Polite Requests</p>
+                    </div>
+                </div>
+
+                <div class="speaking-hub" id="p_25" style="display:block; margin-top: 30px; text-align: left;">
+                    <p>Enjoy your stay at the hotel! You survived the A2 module.</p>
+                </div>
+            </div>`
+        ];
+
+        // --- SUPREME CORE LOGIC ---
+        let currentStep = 0;
+        const mainContainer = document.getElementById('main-container');
+
+        function initializeSteps() {
+            mainContainer.innerHTML = '';
+            stepsData.forEach((htmlContent, index) => {
+                const section = document.createElement('section');
+                section.className = 'step';
+                section.id = `step-${index}`;
+                section.innerHTML = htmlContent;
+                mainContainer.appendChild(section);
+            });
+            updateUI();
+        }
+
+        function updateUI() {
+            document.querySelectorAll('.step').forEach((step, index) => {
+                step.classList.toggle('active', index === currentStep);
+            });
+            document.getElementById('prevBtn').disabled = currentStep === 0;
+            document.getElementById('nextBtn').style.display = currentStep === stepsData.length - 1 ? 'none' : 'flex';
+            
+            let stepNum = (currentStep + 1).toString().padStart(2, '0');
+            let totalSteps = stepsData.length.toString().padStart(2, '0');
+            document.getElementById('step-counter').innerText = `SCENE ${stepNum} / ${totalSteps}`;
+            
+            if (document.getElementById('progressBar')) {
+                document.getElementById('progressBar').style.width = `${((currentStep + 1) / stepsData.length) * 100}%`;
+            }
+        }
+
+        function nextStep() { if (currentStep < stepsData.length - 1) { currentStep++; updateUI(); closeVocab(); document.getElementById('whiteboardPanel').classList.remove('open'); } }
+        function prevStep() { if (currentStep > 0) { currentStep--; updateUI(); closeVocab(); document.getElementById('whiteboardPanel').classList.remove('open'); } }
+
+        function unlockPrompt(id) { const p = document.getElementById(id); if(p) p.style.display = 'block'; }
+
+        function genericCorrect(btn, isCorrect, promptIdStr) {
+            const parent = btn.parentElement;
+            let attempts = parseInt(parent.dataset.attempts || '0');
+            const options = Array.from(parent.querySelectorAll('div, button, span')).filter(b => b.hasAttribute('onclick') && b.getAttribute('onclick').includes('genericCorrect'));
+            const maxAttempts = Math.min(3, options.length - 1);
+            if(isCorrect) {
+                options.forEach(b => b.style.pointerEvents = 'none');
+                
+                if(btn.tagName.toLowerCase() === 'span' || btn.tagName.toLowerCase() === 'button') {
+                    btn.style.backgroundColor = 'var(--correct)'; 
+                    btn.style.color = '#000'; 
+                    btn.style.borderColor = 'var(--correct)';
+                } else {
+                    btn.style.backgroundColor = 'rgba(29, 185, 84, 0.1)'; 
+                    btn.style.borderColor = 'var(--correct)';
+                }
+                
+                if (promptIdStr) unlockPrompt(promptIdStr);
+            } else {
+                attempts++; parent.dataset.attempts = attempts;
+                
+                if(btn.tagName.toLowerCase() === 'span' || btn.tagName.toLowerCase() === 'button') {
+                    btn.style.backgroundColor = 'var(--incorrect)'; btn.style.color = '#fff'; btn.style.borderColor = 'var(--incorrect)';
+                } else {
+                    btn.style.backgroundColor = 'rgba(226, 33, 52, 0.1)'; btn.style.borderColor = 'var(--incorrect)';
+                }
+                
+                btn.style.animation = 'shake 0.4s'; btn.style.pointerEvents = 'none';
+                
+                if (attempts >= maxAttempts) {
+                    options.forEach(b => b.style.pointerEvents = 'none');
+                    const correctBtn = options.find(b => b.getAttribute('onclick') && b.getAttribute('onclick').includes('true'));
+                    if (correctBtn) { 
+                        if(correctBtn.tagName.toLowerCase() === 'span' || correctBtn.tagName.toLowerCase() === 'button') {
+                            correctBtn.style.backgroundColor = 'var(--correct)'; correctBtn.style.color = '#000'; correctBtn.style.borderColor = 'var(--correct)';
+                        } else {
+                            correctBtn.style.backgroundColor = 'rgba(29, 185, 84, 0.1)'; correctBtn.style.borderColor = 'var(--correct)';
+                        }
+                    }
+                    if (promptIdStr) setTimeout(() => unlockPrompt(promptIdStr), 500);
+                }
+            }
+        }
+
+        // --- FIXED MOVEWORD SYNTAX BUILDER ---
+        window.buildState = {};
+        window.moveWord = function(chip, dzId, targetArrayStr, promptId) {
+            if(chip.classList.contains('used')) return;
+            
+            // Simple split by comma avoids any JSON quote parsing issues
+            const targetArray = targetArrayStr.split(',');
+            const word = chip.innerText;
+            const dz = document.getElementById(dzId);
+            const newChip = document.createElement('div');
+            newChip.className = 'word-chip'; 
+            newChip.style.background = 'var(--accent)'; 
+            newChip.style.color = '#fff'; 
+            newChip.style.borderColor = 'var(--accent)';
+            newChip.innerText = word;
+            
+            if (!chip.id) chip.id = 'chip_' + Math.random().toString(36).substr(2, 9);
+            newChip.dataset.sourceId = chip.id;
+            
+            newChip.onclick = function() {
+                if(dz.classList.contains('success')) return;
+                dz.removeChild(this); document.getElementById(this.dataset.sourceId).classList.remove('used');
+                const idx = window.buildState[dzId].lastIndexOf(this.innerText);
+                if(idx !== -1) window.buildState[dzId].splice(idx, 1);
+            };
+            
+            dz.appendChild(newChip); chip.classList.add('used');
+            if(!window.buildState[dzId]) window.buildState[dzId] = [];
+            window.buildState[dzId].push(word);
+
+            if(window.buildState[dzId].length === targetArray.length) {
+                if(JSON.stringify(window.buildState[dzId]) === JSON.stringify(targetArray)) {
+                    dz.classList.add('success'); 
+                    Array.from(dz.children).forEach(c => { c.style.background = 'var(--correct)'; c.style.color = '#000'; c.style.cursor = 'default'; c.style.borderColor = 'var(--correct)'; });
+                    if(promptId) unlockPrompt(promptId);
+                } else {
+                    let attempts = parseInt(dz.dataset.attempts || '0') + 1;
+                    dz.dataset.attempts = attempts;
+                    dz.style.borderColor = 'var(--incorrect)'; dz.style.animation = 'shake 0.4s';
+                    if (attempts >= 3) {
+                        setTimeout(() => {
+                            dz.innerHTML = ''; dz.style.borderColor = ''; dz.style.animation = ''; dz.classList.add('success');
+                            targetArray.forEach(w => {
+                                const finalChip = document.createElement('div'); finalChip.className = 'word-chip'; finalChip.style.background = 'var(--correct)'; finalChip.style.color = '#000'; finalChip.style.borderColor = 'var(--correct)'; finalChip.innerText = w; dz.appendChild(finalChip);
+                            });
+                            chip.parentElement.querySelectorAll('.word-chip').forEach(c => c.classList.add('used'));
+                            if(promptId) setTimeout(() => unlockPrompt(promptId), 500);
+                        }, 1000);
+                    } else {
+                        setTimeout(() => { dz.innerHTML = ''; dz.style.borderColor = 'rgba(255,255,255,0.3)'; dz.style.animation = ''; window.buildState[dzId] = []; chip.parentElement.querySelectorAll('.word-chip').forEach(c => c.classList.remove('used')); }, 1000);
+                    }
+                }
+            }
+        }
+
+        // SMARTPHONE MULTI-TURN CHAT LOGIC
+        window.advanceChat = function(btn, isCorrect, nextStep) {
+            if(!isCorrect) {
+                btn.style.backgroundColor = 'var(--incorrect)';
+                btn.style.color = '#fff';
+                btn.style.borderColor = 'var(--incorrect)';
+                btn.style.animation = 'shake 0.4s';
+                setTimeout(() => {
+                    btn.style.backgroundColor = '';
+                    btn.style.color = 'var(--accent)';
+                    btn.style.borderColor = 'var(--accent)';
+                    btn.style.animation = '';
+                }, 800);
+                return;
+            }
+            
+            const text = btn.innerText;
+            const optsContainer = btn.parentElement;
+            const chatArea = optsContainer.previousElementSibling;
+            
+            optsContainer.innerHTML = '';
+            
+            const sentMsg = document.createElement('div');
+            sentMsg.className = 'phone-msg sent';
+            sentMsg.innerText = text;
+            chatArea.appendChild(sentMsg);
+            chatArea.scrollTop = chatArea.scrollHeight;
+            
+            if(nextStep === 1) {
+                const typing = document.createElement('div');
+                typing.className = 'typing-indicator';
+                typing.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+                chatArea.appendChild(typing);
+                chatArea.scrollTop = chatArea.scrollHeight;
+                
+                setTimeout(() => {
+                    chatArea.removeChild(typing);
+                    const nextQ = document.createElement('div');
+                    nextQ.className = 'phone-msg received';
+                    nextQ.innerText = 'Of course. Can I take your name for the reservation?';
+                    chatArea.appendChild(nextQ);
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                    
+                    optsContainer.innerHTML = `
+                        <button class="phone-opt-btn" onclick="advanceChat(this, false, 0)">I am name Sara.</button>
+                        <button class="phone-opt-btn" onclick="advanceChat(this, true, 'end1')">Yes, it's Sara Banks.</button>
+                    `;
+                }, 1500);
+            } else if(nextStep === 2) {
+                const typing = document.createElement('div');
+                typing.className = 'typing-indicator';
+                typing.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+                chatArea.appendChild(typing);
+                chatArea.scrollTop = chatArea.scrollHeight;
+                
+                setTimeout(() => {
+                    chatArea.removeChild(typing);
+                    const nextQ = document.createElement('div');
+                    nextQ.className = 'phone-msg received';
+                    nextQ.innerText = 'I am sorry to hear that. What seems to be the problem?';
+                    chatArea.appendChild(nextQ);
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                    
+                    optsContainer.innerHTML = `
+                        <button class="phone-opt-btn" onclick="advanceChat(this, true, 'end2')">There is an issue with the heating.</button>
+                        <button class="phone-opt-btn" onclick="advanceChat(this, false, 0)">The heating is problem.</button>
+                    `;
+                }, 1500);
+            } else if(nextStep === 3) {
+                const typing = document.createElement('div');
+                typing.className = 'typing-indicator';
+                typing.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+                chatArea.appendChild(typing);
+                chatArea.scrollTop = chatArea.scrollHeight;
+                
+                setTimeout(() => {
+                    chatArea.removeChild(typing);
+                    const nextQ = document.createElement('div');
+                    nextQ.className = 'phone-msg received';
+                    nextQ.innerText = 'The Wi-Fi password is PalmBeach123. Do you need anything else?';
+                    chatArea.appendChild(nextQ);
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                    
+                    optsContainer.innerHTML = `
+                        <button class="phone-opt-btn" onclick="advanceChat(this, true, 'end3')">No, that's all. Thank you!</button>
+                        <button class="phone-opt-btn" onclick="advanceChat(this, false, 0)">No want nothing.</button>
+                    `;
+                }, 1500);
+            } else if (nextStep === 'end1') {
+                setTimeout(() => unlockPrompt('p_8'), 500);
+            } else if (nextStep === 'end2') {
+                setTimeout(() => unlockPrompt('p_15'), 500);
+            } else if (nextStep === 'end3') {
+                setTimeout(() => unlockPrompt('p_20'), 500);
+            }
+        };
+
+        // SANDBOX UPDATE LOGIC
+        window.updateProblem = function(problem, iconClass) {
+            document.getElementById('problem-text').innerText = problem;
+            const icon = document.getElementById('problem-icon');
+            icon.className = 'fa-solid ' + iconClass;
+            icon.style.transform = 'scale(1.2)';
+            setTimeout(() => icon.style.transform = 'scale(1)', 200);
+        };
+
+        function openVocab(word, promptId) {
+            const data = vocabData[word.toLowerCase()];
+            if(data) {
+                document.getElementById('asideContent').innerHTML = `
+                    <p style="font-family: var(--font-code); color: var(--accent); margin-bottom: 10px; font-weight: 700; letter-spacing: 1px;">// WOLF DICTIONARY</p>
+                    <h2 style="font-size: 2.2rem; margin-bottom: 20px; color:#fff; text-transform: uppercase;">${word}</h2>
+                    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 25px; text-align: left; margin-bottom: 25px; border-radius: 16px;">
+                        <span style="color: var(--accent); font-family: var(--font-code); font-weight: 900; margin-bottom: 10px; font-size: 0.8rem; letter-spacing: 2px; display:block;">DEFINITION</span>
+                        <p style="color: #fff; margin-bottom: 20px; font-size: 1rem; line-height: 1.6;">${data.def}</p>
+                        <span style="color: var(--accent); font-family: var(--font-code); font-weight: 900; margin-bottom: 10px; font-size: 0.8rem; letter-spacing: 2px; display:block;">EXAMPLE</span>
+                        <p style="font-style: italic; color: var(--text-dim); font-size: 1rem; line-height: 1.6; margin:0;">"${data.ex}"</p>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.5); border: 1px solid var(--accent); border-radius: 16px; padding: 25px; position: relative; box-shadow: inset 0 0 20px rgba(0,0,0,0.8);">
+                        <span style="position: absolute; top: -12px; left: 20px; background: var(--accent); color: #fff; font-family: var(--font-code); font-weight: 900; font-size: 0.7rem; letter-spacing: 1px; padding: 4px 10px; border-radius: 4px;">🎙️ SPEAKING HUB</span>
+                        <p style="color: #fff; font-size: 1rem; font-weight: 600; margin:0; line-height: 1.5;">${data.speak}</p>
+                    </div>
+                `;
+                document.getElementById('vocabPanel').classList.add('open');
+                if (promptId) unlockPrompt(promptId);
+            }
+        }
+        
+        function closeVocab() { document.getElementById('vocabPanel').classList.remove('open'); }
+        function toggleFullscreen() { try { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(()=>{}); } else { document.exitFullscreen(); } } catch (err) {} }
+
+        window.onload = initializeSteps;
+    </script>
+</body>
+</html>
